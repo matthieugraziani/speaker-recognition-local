@@ -1,0 +1,13 @@
+# Environnements virtuels
+venv/
+__pycache__/
+
+# Données personnelles et modèles entraînés
+dataset/*
+!dataset/.gitkeep
+models/*
+!models/.gitkeep
+
+# Fichiers temporaires audio
+*.wav
+temp_*.wav
