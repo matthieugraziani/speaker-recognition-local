@@ -17,8 +17,8 @@ def extract_features(file_path):
 def identify_speaker(audio_filepath: str):
     """Analyse l'audio et renvoie : (nom_utilisateur, role)"""
     if not os.path.exists(MODEL_PATH):
-        print(f"⚠️ Modèle introuvable ({MODEL_PATH}). Mode fallback (elisa/pmr).")
-        return "elisa", "pmr"
+        print(f"⚠️ Modèle introuvable ({MODEL_PATH}). Mode fallback (matthieu/admin).")
+        return "matthieu", "admin"
 
     try:
         clf = joblib.load(MODEL_PATH)

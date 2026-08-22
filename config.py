@@ -12,8 +12,8 @@ DURATION = 4.0
 
 # Correspondance des utilisateurs et de leurs rôles (permissions de la maison)
 USER_ROLES = {
-    "elisa":    "adult pmr",        # Prioritaire, bienveillance maximale
     "matthieu": "admin",            # Tous les droits
+    "elisa":    "adult pmr",        # Prioritaire, bienveillance maximale
     "léo":      "adult",            # Adulte standard
     "lilly":    "child",            # Restreint (déclenche les réponses taquines)
     "lou":      "child"             # Restreint (déclenche les réponses taquines)
