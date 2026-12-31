@@ -1,4 +1,5 @@
 """Local speaker prediction. A voice match is not an authentication factor."""
+
 from __future__ import annotations
 
 import argparse
