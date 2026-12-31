@@ -1,13 +1,20 @@
-# Environnements virtuels
-venv/
+# Python
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+.env.*
 
-# Données personnelles et modèles entraînés
+# Données vocales personnelles et modèles locaux
 dataset/*
 !dataset/.gitkeep
 models/*
 !models/.gitkeep
+roles.json
 
-# Fichiers temporaires audio
+# Audio temporaire
 *.wav
 temp_*.wav
