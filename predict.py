@@ -50,18 +50,24 @@ def identify_speaker(audio_filepath: str | Path) -> tuple[str, str]:
         speaker = str(clf.classes_[best_index]).casefold()
         role = USER_ROLES.get(speaker, DEFAULT_ROLE)
         return speaker, role
-    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+    except Exception:
+        # Malformed/corrupt local artifacts and unreadable audio fail closed.
         return _unknown()
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Identifier un locuteur depuis un fichier WAV.")
+    parser = argparse.ArgumentParser(
+        description="Identifier un locuteur depuis un fichier WAV."
+    )
     parser.add_argument("audio", type=Path, help="Chemin du fichier audio")
     args = parser.parse_args()
     speaker, role = identify_speaker(args.audio)
     print(f"Locuteur : {speaker} | Rôle : {role}")
     if speaker == UNKNOWN_SPEAKER:
-        print("Identification non fiable : ne pas utiliser pour autoriser une action sensible.")
+        print(
+            "Identification non fiable : ne pas utiliser pour autoriser "
+            "une action sensible."
+        )
 
 
 if __name__ == "__main__":
