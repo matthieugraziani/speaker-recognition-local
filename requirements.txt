@@ -1,6 +1,6 @@
-librosa
-numpy
-scikit-learn
-joblib
-sounddevice
-scipy
+librosa>=0.10.2
+numpy>=1.26
+scikit-learn>=1.4
+joblib>=1.3
+sounddevice>=0.4.6
+scipy>=1.11

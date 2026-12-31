@@ -1,45 +1,68 @@
-import os
+"""Local speaker prediction. A voice match is not an authentication factor."""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+from typing import Any
+
 import joblib
 import numpy as np
-import librosa
-from config import MODEL_PATH, USER_ROLES, SAMPLE_RATE, DURATION
+from sklearn.ensemble import RandomForestClassifier
 
-def extract_features(file_path):
+from audio_features import extract_features
+from config import (
+    DEFAULT_ROLE,
+    MIN_CONFIDENCE,
+    MODEL_PATH,
+    UNKNOWN_SPEAKER,
+    USER_ROLES,
+)
+
+
+def _unknown() -> tuple[str, str]:
+    """Fail closed: never grant a privileged role on errors or missing models."""
+    return UNKNOWN_SPEAKER, DEFAULT_ROLE
+
+
+def identify_speaker(audio_filepath: str | Path) -> tuple[str, str]:
+    """Return (speaker, role); uncertain predictions are treated as unknown."""
+    audio_path = Path(audio_filepath)
+    if not audio_path.is_file() or not MODEL_PATH.is_file():
+        return _unknown()
+
     try:
-        audio, sr = librosa.load(file_path, sr=SAMPLE_RATE, duration=DURATION)
-        mfccs = librosa.feature.mfcc(y=audio, sr=sr, n_mfcc=40)
-        mfccs_scaled = np.mean(mfccs.T, axis=0)
-        return mfccs_scaled.reshape(1, -1)
-    except Exception as e:
-        print(f"❌ Erreur d'analyse audio : {e}")
-        return None
+        # Only load model files created and controlled by this local project.
+        artifact: Any = joblib.load(MODEL_PATH)
+        if not isinstance(artifact, dict) or artifact.get("format_version") != 1:
+            return _unknown()
+        clf = artifact.get("model")
+        threshold = float(artifact.get("min_confidence", MIN_CONFIDENCE))
+        if not isinstance(clf, RandomForestClassifier):
+            return _unknown()
 
-def identify_speaker(audio_filepath: str):
-    """Analyse l'audio et renvoie : (nom_utilisateur, role)"""
-    if not os.path.exists(MODEL_PATH):
-        print(f"⚠️ Modèle introuvable ({MODEL_PATH}). Mode fallback (matthieu/admin).")
-        return "matthieu", "admin"
+        features = extract_features(audio_path).reshape(1, -1)
+        probabilities = clf.predict_proba(features)[0]
+        best_index = int(np.argmax(probabilities))
+        confidence = float(probabilities[best_index])
+        if confidence < threshold:
+            return _unknown()
 
-    try:
-        clf = joblib.load(MODEL_PATH)
-        features = extract_features(audio_filepath)
-        
-        if features is None:
-            return "inconnu", "child"
+        speaker = str(clf.classes_[best_index]).casefold()
+        role = USER_ROLES.get(speaker, DEFAULT_ROLE)
+        return speaker, role
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return _unknown()
 
-        predicted_user = clf.predict(features)[0]
-        role = USER_ROLES.get(predicted_user.lower(), "child")
-        
-        return predicted_user.lower(), role
 
-    except Exception as e:
-        print(f"❌ Erreur d'identification : {e}")
-        return "inconnu", "child"
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Identifier un locuteur depuis un fichier WAV.")
+    parser.add_argument("audio", type=Path, help="Chemin du fichier audio")
+    args = parser.parse_args()
+    speaker, role = identify_speaker(args.audio)
+    print(f"Locuteur : {speaker} | Rôle : {role}")
+    if speaker == UNKNOWN_SPEAKER:
+        print("Identification non fiable : ne pas utiliser pour autoriser une action sensible.")
+
 
 if __name__ == "__main__":
-    import sys
-    if len(sys.argv) > 1:
-        user, role = identify_speaker(sys.argv[1])
-        print(f"✨ Résultat => Utilisateur : {user.capitalize()} | Rôle : {role}")
-    else:
-        print("Usage: python predict.py chemin_audio.wav")
+    main()

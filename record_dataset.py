@@ -1,8 +1,14 @@
-import os
+"""Record local speaker samples using the computer microphone."""
+from __future__ import annotations
+
+import re
 import time
+from pathlib import Path
+
 import sounddevice as sd
 from scipy.io.wavfile import write
-from config import DATASET_DIR, SAMPLE_RATE, DURATION
+
+from config import DATASET_DIR, DURATION, SAMPLE_RATE
 
 PHRASES = [
     "NOVA, allume la lumière du salon.",
@@ -10,7 +16,7 @@ PHRASES = [
     "NOVA, ouvre les volets s'il te plaît.",
     "NOVA, ferme les volets du salon.",
     "NOVA, quelle heure est-il ?",
-    "NOVA, je suis fatiguée...",
+    "NOVA, je suis fatigué ou fatiguée.",
     "Parle moins fort s'il te plaît.",
     "NOVA, éteins tout.",
     "J'ai besoin d'aide.",
@@ -20,45 +26,35 @@ PHRASES = [
     "Merci NOVA.",
     "Attends.",
     "C'est bon.",
-    "La météo de demain s'annonce compliquée.",
-    "Est-ce que tu peux lancer ma playlist préférée ?",
-    "Il fait un peu trop chaud dans cette pièce.",
-    "Rappelle-moi de prendre mon traitement dans une heure.",
-    "C'est une magnifique journée aujourd'hui."
 ]
 
-def record_dataset():
-    print("🎙️ =================================================")
-    print("    Outil d'enregistrement du Dataset Vocal")
-    print("=====================================================\n")
-    
-    user_name = input("Entrez le prénom de la personne (ex: elisa, matthieu) : ").strip().lower()
-    if not user_name:
-        print("❌ Nom invalide. Arrêt.")
-        return
 
-    save_dir = os.path.join(DATASET_DIR, user_name)
-    os.makedirs(save_dir, exist_ok=True)
+def record_dataset() -> None:
+    print("Enregistrement du jeu de données vocal local")
+    speaker = input("Identifiant du locuteur (lettres, chiffres, _ ou -) : ").strip().casefold()
+    if not re.fullmatch(r"[a-z0-9_-]{1,32}", speaker):
+        raise ValueError("Identifiant invalide. Utilisez 1 à 32 caractères simples.")
 
-    print(f"\n📁 Enregistrements sauvegardés dans : {save_dir}/")
-    print(f"📋 Ce parcours comporte {len(PHRASES)} phrases.\n")
-    input("👉 Appuyez sur [Entrée] pour commencer...")
+    output_dir = DATASET_DIR / speaker
+    output_dir.mkdir(parents=True, exist_ok=True)
+    print(f"Les fichiers seront enregistrés dans {output_dir}.")
+    input("Appuyez sur Entrée pour commencer...")
 
-    for i, phrase in enumerate(PHRASES, 1):
-        print(f"\n-------------------------------------------------")
-        print(f"🗣️ Phrase {i}/{len(PHRASES)} : \"{phrase}\"")
-        input("➡️ Appuyez sur [Entrée] puis parlez immédiatement...")
-        
-        print("🔴 [ENREGISTREMENT]...")
-        audio = sd.rec(int(DURATION * SAMPLE_RATE), samplerate=SAMPLE_RATE, channels=1, dtype='int16')
+    for index, phrase in enumerate(PHRASES, start=1):
+        print(f"Phrase {index}/{len(PHRASES)} : {phrase}")
+        input("Appuyez sur Entrée puis parlez...")
+        recording = sd.rec(
+            int(DURATION * SAMPLE_RATE),
+            samplerate=SAMPLE_RATE,
+            channels=1,
+            dtype="int16",
+        )
         sd.wait()
-        print("✅ Capturé.")
+        write(output_dir / f"sample_{index:02d}.wav", SAMPLE_RATE, recording)
+        time.sleep(0.2)
 
-        filename = os.path.join(save_dir, f"sample_{i:02d}.wav")
-        write(filename, SAMPLE_RATE, audio)
-        time.sleep(0.3)
+    print(f"Session terminée : {len(PHRASES)} fichiers enregistrés.")
 
-    print(f"\n🎉 Session terminée pour '{user_name}' !")
 
 if __name__ == "__main__":
     record_dataset()
