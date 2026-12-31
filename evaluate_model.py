@@ -73,8 +73,7 @@ def collect_sessions(dataset_dir: Path) -> dict[str, dict[str, list[Path]]]:
         session_dirs = sorted(path for path in speaker_dir.iterdir() if path.is_dir())
         for session_dir in session_dirs:
             files = sorted(
-                path
-                for path in session_dir.rglob("*")
+                path for path in session_dir.rglob("*")
                 if path.is_file() and path.suffix.lower() in AUDIO_SUFFIXES
             )
             if files:
