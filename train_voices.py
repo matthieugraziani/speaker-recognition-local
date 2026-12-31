@@ -1,4 +1,5 @@
 """Train a lightweight Random Forest speaker classifier from local WAV files."""
+
 from __future__ import annotations
 
 from collections import Counter
