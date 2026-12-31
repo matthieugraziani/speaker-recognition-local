@@ -1,20 +1,40 @@
-import os
+"""Central configuration for the local speaker-recognition prototype."""
+from __future__ import annotations
 
-# Chemins absolus du projet
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATASET_DIR = os.path.join(BASE_DIR, "dataset")
-MODELS_DIR = os.path.join(BASE_DIR, "models")
-MODEL_PATH = os.path.join(MODELS_DIR, "speaker_classifier.pkl")
+import json
+from pathlib import Path
+from typing import Any
 
-# Paramètres audio
-SAMPLE_RATE = 16000
+BASE_DIR = Path(__file__).resolve().parent
+DATASET_DIR = BASE_DIR / "dataset"
+MODELS_DIR = BASE_DIR / "models"
+MODEL_PATH = MODELS_DIR / "speaker_classifier.joblib"
+ROLES_PATH = BASE_DIR / "roles.json"
+
+SAMPLE_RATE = 16_000
 DURATION = 4.0
+N_MFCC = 40
+MIN_SAMPLES_PER_SPEAKER = 2
+MIN_CONFIDENCE = 0.60
+UNKNOWN_SPEAKER = "inconnu"
+DEFAULT_ROLE = "guest"
 
-# Correspondance des utilisateurs et de leurs rôles (permissions de la maison)
-USER_ROLES = {
-    "matthieu": "admin",            # Tous les droits
-    "elisa":    "adult pmr",        # Prioritaire, bienveillance maximale
-    "léo":      "adult",            # Adulte standard
-    "lilly":    "child",            # Restreint (déclenche les réponses taquines)
-    "lou":      "child"             # Restreint (déclenche les réponses taquines)
-}
+
+def load_user_roles() -> dict[str, str]:
+    """Load private role assignments from the ignored local roles.json file."""
+    if not ROLES_PATH.is_file():
+        return {}
+    try:
+        data: Any = json.loads(ROLES_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Impossible de lire {ROLES_PATH}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ValueError("roles.json doit contenir un objet JSON nom: rôle.")
+    return {
+        str(name).strip().casefold(): str(role).strip()
+        for name, role in data.items()
+        if str(name).strip() and str(role).strip()
+    }
+
+
+USER_ROLES = load_user_roles()
