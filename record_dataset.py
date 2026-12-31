@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import time
+from datetime import datetime
 
 import sounddevice as sd
 from scipy.io.wavfile import write
@@ -39,8 +40,9 @@ def record_dataset() -> None:
     if not re.fullmatch(r"[a-z0-9_-]{1,32}", speaker):
         raise ValueError("Identifiant invalide. Utilisez 1 à 32 caractères simples.")
 
-    output_dir = DATASET_DIR / speaker
-    output_dir.mkdir(parents=True, exist_ok=True)
+    session_id = datetime.now().strftime("session_%Y%m%d_%H%M%S_%f")
+    output_dir = DATASET_DIR / speaker / session_id
+    output_dir.mkdir(parents=True, exist_ok=False)
     print(f"Les fichiers seront enregistrés dans {output_dir}.")
     input("Appuyez sur Entrée pour commencer...")
 

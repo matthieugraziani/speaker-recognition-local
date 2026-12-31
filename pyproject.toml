@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "speaker-recognition-local"
-version = "0.2.0"
-description = "Local speaker identification prototype using MFCC and Random Forest"
+version = "0.3.0"
+description = "Local speaker identification prototype using MFCC and speaker embeddings"
 requires-python = ">=3.10"
 dependencies = [
   "librosa>=0.10.2",
@@ -18,11 +18,13 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
+ecapa = ["speechbrain>=1.0", "torch>=2.2"]
 
 [tool.setuptools]
 py-modules = [
   "audio_features",
   "config",
+  "evaluate_model",
   "predict",
   "record_dataset",
   "train_voices",
