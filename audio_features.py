@@ -1,4 +1,5 @@
 """Shared audio preprocessing used by training and inference."""
+
 from __future__ import annotations
 
 from pathlib import Path
