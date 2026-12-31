@@ -1,4 +1,5 @@
 """Central configuration for the local speaker-recognition prototype."""
+
 from __future__ import annotations
 
 import json
