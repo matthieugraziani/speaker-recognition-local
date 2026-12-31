@@ -82,7 +82,7 @@ Saisissez un identifiant simple (lettres non accentuées, chiffres, tiret ou und
 python train_voices.py
 ```
 
-Le script exige au moins deux locuteurs et au moins deux fichiers WAV exploitables par locuteur. Le modèle est écrit dans `models/speaker_classifier.joblib`.
+Le script exige au moins deux locuteurs et au moins deux fichiers WAV exploitables par locuteur. Le modèle est écrit dans `models/speaker_classifier.joblib`. Les fichiers peuvent être rangés directement dans `dataset/<locuteur>/` ou par sessions dans `dataset/<locuteur>/<session_id>/`.
 
 ### 3. Identifier un locuteur
 
