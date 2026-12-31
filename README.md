@@ -1,5 +1,7 @@
 # Speaker Recognition Local (Machine Learning)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Un module léger, rapide et 100% local de reconnaissance vocale (Speaker Identification) propulsé par **Python**, **Librosa** et **Scikit-Learn (Random Forest)**. Conçu à l'origine pour identifier les membres d'une famille dans le cadre d'un assistant vocal intelligent (pour futur projet NOVA).
 
 
@@ -88,3 +90,7 @@ USER_ROLES = {
 ```
 ## 📜 Licence
 Projet open-source sous licence MIT.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
