@@ -70,12 +70,11 @@ def collect_sessions(dataset_dir: Path) -> dict[str, dict[str, list[Path]]]:
     sessions: dict[str, dict[str, list[Path]]] = defaultdict(dict)
     speaker_dirs = sorted(path for path in dataset_dir.iterdir() if path.is_dir())
     for speaker_dir in speaker_dirs:
-        session_dirs = sorted(
-            path for path in speaker_dir.iterdir() if path.is_dir()
-        )
+        session_dirs = sorted(path for path in speaker_dir.iterdir() if path.is_dir())
         for session_dir in session_dirs:
             files = sorted(
-                path for path in session_dir.rglob("*")
+                path
+                for path in session_dir.rglob("*")
                 if path.is_file() and path.suffix.lower() in AUDIO_SUFFIXES
             )
             if files:
@@ -184,9 +183,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Compare MFCC/Random Forest et ECAPA-TDNN sur des sessions isolées."
     )
-    parser.add_argument(
-        "--backend", choices=("mfcc", "ecapa", "both"), default="both"
-    )
+    parser.add_argument("--backend", choices=("mfcc", "ecapa", "both"), default="both")
     parser.add_argument("--dataset", type=Path, default=DATASET_DIR)
     parser.add_argument("--test-fraction", type=float, default=0.25)
     parser.add_argument("--seed", type=int, default=42)
@@ -197,9 +194,7 @@ def main() -> None:
 
     sessions = collect_sessions(args.dataset)
     speakers = sorted(sessions)
-    train_items, test_items = split_by_session(
-        sessions, args.test_fraction, args.seed
-    )
+    train_items, test_items = split_by_session(sessions, args.test_fraction, args.seed)
     backends = ("mfcc", "ecapa") if args.backend == "both" else (args.backend,)
     results = {
         "split_strategy": "session_holdout_per_speaker",
