@@ -1,4 +1,5 @@
 """Record local speaker samples using the computer microphone."""
+
 from __future__ import annotations
 
 import re
