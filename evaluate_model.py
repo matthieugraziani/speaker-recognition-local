@@ -12,16 +12,21 @@ from __future__ import annotations
 import argparse
 import json
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import librosa
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+)
 
-from config import DATASET_DIR, DURATION, SAMPLE_RATE
 from audio_features import extract_features
+from config import DATASET_DIR, DURATION, SAMPLE_RATE
 
 AUDIO_SUFFIXES = {".wav", ".flac", ".mp3", ".ogg"}
 
@@ -63,8 +68,12 @@ def collect_sessions(dataset_dir: Path) -> dict[str, dict[str, list[Path]]]:
         raise FileNotFoundError(f"Dataset introuvable : {dataset_dir}")
 
     sessions: dict[str, dict[str, list[Path]]] = defaultdict(dict)
-    for speaker_dir in sorted(path for path in dataset_dir.iterdir() if path.is_dir()):
-        for session_dir in sorted(path for path in speaker_dir.iterdir() if path.is_dir()):
+    speaker_dirs = sorted(path for path in dataset_dir.iterdir() if path.is_dir())
+    for speaker_dir in speaker_dirs:
+        session_dirs = sorted(
+            path for path in speaker_dir.iterdir() if path.is_dir()
+        )
+        for session_dir in session_dirs:
             files = sorted(
                 path for path in session_dir.rglob("*")
                 if path.is_file() and path.suffix.lower() in AUDIO_SUFFIXES
@@ -205,10 +214,12 @@ def main() -> None:
         ],
         "limitations": [
             "Résultats valables uniquement pour ce dataset et ce découpage.",
-            "La séparation par session évite la fuite entre fichiers d'une même session.",
+            "La séparation par session évite la fuite entre fichiers "
+            "d'une même session.",
             "La précision du Random Forest n'est pas une probabilité calibrée.",
             "FAR/FRR nécessitent un protocole de vérification avec essais imposteurs "
-            "et seuils dédiés ; ils ne sont pas estimés par cette classification fermée.",
+            "et seuils dédiés ; ils ne sont pas estimés par cette "
+            "classification fermée.",
         ],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
