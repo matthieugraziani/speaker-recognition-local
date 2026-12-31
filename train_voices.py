@@ -31,7 +31,7 @@ def train_model() -> RandomForestClassifier:
 
     for speaker_dir in sorted(p for p in DATASET_DIR.iterdir() if p.is_dir()):
         speaker = speaker_dir.name.casefold()
-        speaker_files = sorted(speaker_dir.glob("*.wav"))
+        speaker_files = sorted(speaker_dir.rglob("*.wav"))
         valid_count = 0
         for audio_file in speaker_files:
             try:
