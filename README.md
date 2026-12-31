@@ -92,11 +92,36 @@ python predict.py chemin/vers/enregistrement.wav
 
 Une prédiction sous le seuil de confiance configuré retourne `inconnu / guest`. Le score du Random Forest n'est pas une probabilité d'identité calibrée : le seuil est un garde-fou heuristique, pas une garantie.
 
-## Évaluation
+## Évaluation et comparaison MFCC / ECAPA-TDNN
 
-La qualité doit être mesurée sur des enregistrements **jamais utilisés pour l'entraînement**, idéalement collectés lors d'autres sessions et dans d'autres conditions acoustiques. Séparez les données par session (et non simplement par fichier) afin d'éviter une fuite entre entraînement et test. Rapportez au minimum la matrice de confusion, la précision/rappel par locuteur et le taux de fausses acceptations/rejets.
+Pour une évaluation honnête, créez plusieurs sessions indépendantes par locuteur. Le format recommandé est :
 
-Aucune précision chiffrée n'est revendiquée par défaut. Les performances dépendent fortement du microphone, du bruit, du nombre et de la diversité des échantillons.
+```text
+dataset/
+├── alice/
+│   ├── session_01/*.wav
+│   ├── session_02/*.wav
+│   └── session_03/*.wav
+└── bob/
+    ├── session_01/*.wav
+    ├── session_02/*.wav
+    └── session_03/*.wav
+```
+
+Le script d'enregistrement crée automatiquement un dossier de session horodaté à chaque nouvelle capture. L'évaluateur conserve des sessions entières hors entraînement afin d'éviter que deux extraits d'une même session se retrouvent des deux côtés. Les anciens fichiers directement sous `dataset/<locuteur>/` restent compatibles avec l'entraînement, mais ne permettent pas cette évaluation indépendante.
+
+```bash
+# Baseline MFCC + Random Forest
+python evaluate_model.py --backend mfcc
+
+# Comparaison MFCC et embeddings ECAPA-TDNN pré-entraînés
+pip install -e ".[ecapa]"
+python evaluate_model.py --backend both
+```
+
+Le rapport JSON contient accuracy, macro-F1, rapport par classe et matrice de confusion. ECAPA utilise un encodeur pré-entraîné SpeechBrain, puis le même classifieur Random Forest pour comparer les représentations. Le premier lancement télécharge le modèle pré-entraîné.
+
+**Limites :** la classification fermée ne mesure pas à elle seule les fausses acceptations/rejets (FAR/FRR). Ces métriques exigent un protocole de vérification avec essais imposteurs et seuils dédiés. N'interprétez pas le score du Random Forest comme une probabilité calibrée. Aucune précision n'est revendiquée avant mesure sur vos propres sessions indépendantes.
 
 ## Confidentialité et sécurité
 
