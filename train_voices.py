@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from collections import Counter
-from pathlib import Path
 
 import joblib
 import numpy as np
@@ -11,8 +10,8 @@ from sklearn.ensemble import RandomForestClassifier
 from audio_features import extract_features
 from config import (
     DATASET_DIR,
-    MIN_SAMPLES_PER_SPEAKER,
     MIN_CONFIDENCE,
+    MIN_SAMPLES_PER_SPEAKER,
     MODEL_PATH,
     MODELS_DIR,
 )
@@ -38,7 +37,7 @@ def train_model() -> RandomForestClassifier:
                 features.append(extract_features(audio_file))
                 labels.append(speaker)
                 valid_count += 1
-            except (OSError, ValueError) as exc:
+            except Exception as exc:
                 skipped.append(f"{audio_file}: {exc}")
         if valid_count < MIN_SAMPLES_PER_SPEAKER:
             raise ValueError(
