@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import re
 import time
-from pathlib import Path
 
 import sounddevice as sd
 from scipy.io.wavfile import write
@@ -31,7 +30,11 @@ PHRASES = [
 
 def record_dataset() -> None:
     print("Enregistrement du jeu de données vocal local")
-    speaker = input("Identifiant du locuteur (lettres, chiffres, _ ou -) : ").strip().casefold()
+    speaker = (
+        input("Identifiant du locuteur (lettres, chiffres, _ ou -) : ")
+        .strip()
+        .casefold()
+    )
     if not re.fullmatch(r"[a-z0-9_-]{1,32}", speaker):
         raise ValueError("Identifiant invalide. Utilisez 1 à 32 caractères simples.")
 
